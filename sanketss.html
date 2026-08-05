@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Birthday Wish Surprise</title>
+  <style>
+    :root {
+      --bg-color: #fce4ec;
+      --card-bg: #fff0f5;
+      --accent-pink: #f48fb1;
+      --btn-pink: #ff80ab;
+      --btn-hover: #ff4081;
+      --text-dark: #4a4a4a;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: var(--bg-color);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      color: var(--text-dark);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      background: #ffffff;
+      border-radius: 24px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+      padding: 30px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* --- Screen 1: Passcode --- */
+    .passcode-layout {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .profile-frame {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      border: 6px dashed var(--accent-pink);
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--card-bg);
+    }
+
+    .profile-frame img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .keypad-container {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: 20px;
+      width: 280px;
+    }
+
+    .passcode-display {
+      background: #fff;
+      border: 2px solid var(--accent-pink);
+      border-radius: 12px;
+      height: 45px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      letter-spacing: 8px;
+      margin-bottom: 15px;
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key {
+      background: #fff;
+      border: 1px solid var(--accent-pink);
+      border-radius: 50%;
+      width: 55px;
+      height: 55px;
+      margin: 0 auto;
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--text-dark);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key:hover {
+      background: var(--btn-pink);
+      color: white;
+    }
+
+    /* --- Screen 2 & 3: Interactive Prompts --- */
+    .prompt-box {
+      padding: 40px 20px;
+    }
+
+    .btn-group {
+      margin-top: 25px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .btn {
+      background: var(--btn-pink);
+      color: white;
+      border: none;
+      padding: 12px 30px;
+      font-size: 18px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .btn:hover {
+      background: var(--btn-hover);
+    }
+
+    .btn-secondary {
+      background: #ccc;
+    }
+
+    .btn-secondary:hover {
+      background: #aaa;
+    }
+
+    /* --- Screen 4: Final Wish Card --- */
+    .wish-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 25px;
+      text-align: left;
+      margin-bottom: 25px;
+      border: 2px solid #f8bbd0;
+    }
+
+    .wish-title {
+      text-align: center;
+      color: #d81b60;
+      margin-top: 0;
+    }
+
+    .wish-text {
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .photo-collage {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .photo-collage img {
+      width: 140px;
+      height: 140px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 4px solid #fff;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    /* Modal / Alert overlay */
+    .alert-overlay {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      border-radius: 24px;
+      z-index: 10;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div id="alertModal" class="alert-overlay hidden">
+    <h2 id="alertText">WRONG PASSCODE!</h2>
+    <p>🐱 Try again cute human!</p>
+    <button class="btn" onclick="closeAlert()">TRY AGAIN</button>
+  </div>
+
+  <div id="step1">
+    <h2>Enter a passcode</h2>
+    <div class="passcode-layout">
+      <div class="profile-frame">
+        <img src="cat.jpg" alt="Cute Cat" onerror="this.src='https://cataas.com/cat'">
+      </div>
+      <div class="keypad-container">
+        <div id="passcodeDisplay" class="passcode-display"></div>
+        <div class="keypad">
+          <button class="key" onclick="pressKey('1')">1</button>
+          <button class="key" onclick="pressKey('2')">2</button>
+          <button class="key" onclick="pressKey('3')">3</button>
+          <button class="key" onclick="pressKey('4')">4</button>
+          <button class="key" onclick="pressKey('5')">5</button>
+          <button class="key" onclick="pressKey('6')">6</button>
+          <button class="key" onclick="pressKey('7')">7</button>
+          <button class="key" onclick="pressKey('8')">8</button>
+          <button class="key" onclick="pressKey('9')">9</button>
+          <button class="key" onclick="pressKey('*')">*</button>
+          <button class="key" onclick="pressKey('0')">0</button>
+          <button class="key" onclick="clearPasscode()">C</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="step2" class="prompt-box hidden">
+    <h2>I made something special for u <br> do u wanna see it?</h2>
+    <div class="btn-group">
+      <button class="btn" onclick="goToStep(3)">YES</button>
+      <button class="btn btn-secondary" onclick="showPromptError('Why did u click no? 🥺')">NO</button>
+    </div>
+  </div>
+
+  <div id="step3" class="hidden">
+    <h1>🎉 HAPPY BIRTHDAY SANKU 🎉</h1>
+
+    <div class="wish-card">
+      <h2 class="wish-title">MY WISH FOR U</h2>
+      <p class="wish-text">
+        Happiest baby SANKU 💖<br><br>
+        I wish may god bless you with all the happiness and success in your life.
+        May you always be the happiest person and even keep people around you happy.
+        Hope this year brings you more joy and you get what you have been praying for.<br><br>
+        You are the most beautiful person in my life. You are my emergency person.
+        Thank you for staying in my life, understanding me and always listening to me.
+        Thank you for always being there for me through all the efforts, love and care.<br><br>
+        Forever Yours! 💕
+      </p>
+    </div>
+
+<h3>Virtual hug for ya! 🤗</h3>
+
+<div style="margin: 15px 0;">
+  <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3p5MGZ2ejdtYzR1d3I0Z25zcjAxcGZ0NXF3aGF4ZHNveWR1NmJuZCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/k91B3Aef6412f9k9tM/giphy.gif" 
+       alt="Hugging Teddy Bear" 
+       style="width: 180px; height: auto; border-radius: 15px;">
+</div>
+
+<p style="font-size: 20px; font-weight: bold; color: #d81b60;">I MISS YOU</p>
+
+    <h2> 💌</h2>
+    
+  </div>
+
+</div>
+
+<script>
+  // ==========================================
+  // CHANGE YOUR PASSCODE HERE:
+  // ==========================================
+  const CORRECT_PASSCODE = "1234"; 
+
+  let currentInput = "";
+
+  function pressKey(num) {
+    if (currentInput.length < 4) {
+      currentInput += num;
+      updateDisplay();
+      
+      // Automatically check passcode once 4 digits are entered
+      if (currentInput.length === 4) {
+        setTimeout(checkPasscode, 300);
+      }
+    }
+  }
+
+  function clearPasscode() {
+    currentInput = "";
+    updateDisplay();
+  }
+
+  function updateDisplay() {
+    document.getElementById('passcodeDisplay').innerText = "*".repeat(currentInput.length);
+  }
+
+  function checkPasscode() {
+    if (currentInput === CORRECT_PASSCODE) {
+      goToStep(2);
+    } else {
+      showAlert("WRONG PASSCODE!");
+      clearPasscode();
+    }
+  }
+
+  function showAlert(msg) {
+    document.getElementById('alertText').innerText = msg;
+    document.getElementById('alertModal').classList.remove('hidden');
+  }
+
+  function closeAlert() {
+    document.getElementById('alertModal').classList.add('hidden');
+  }
+
+  function showPromptError(msg) {
+    showAlert(msg);
+  }
+
+  function goToStep(stepNum) {
+    document.getElementById('step1').classList.add('hidden');
+    document.getElementById('step2').classList.add('hidden');
+    document.getElementById('step3').classList.add('hidden');
+
+    document.getElementById('step' + stepNum).classList.remove('hidden');
+  }
+</script>
+
+</body>
+</html>
